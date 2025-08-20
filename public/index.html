@@ -1,0 +1,3130 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>پیش‌بینی قیمت املاک | چند تومان</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <!-- Leaflet JS -->
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <!-- Neshan Maps SDK for Leaflet (for Iranian users) -->
+    <script
+      src="https://static.neshan.org/sdk/leaflet/1.4.0/leaflet.js"
+      type="text/javascript"
+    ></script>
+    <link
+      rel="stylesheet"
+      href="https://static.neshan.org/sdk/leaflet/1.4.0/leaflet.css"
+      type="text/css"
+    />
+    <!-- Add error handling for Leaflet script -->
+    <script>
+      window.addEventListener(
+        "error",
+        function (e) {
+          if (
+            e.target.tagName === "SCRIPT" &&
+            e.target.src.includes("leaflet")
+          ) {
+            console.error("Error loading Leaflet script:", e);
+            alert(
+              "خطا در بارگذاری نقشه. لطفا صفحه را مجددا بارگذاری کنید یا از مرورگر دیگری استفاده نمایید."
+            );
+          }
+        },
+        true
+      );
+    </script>
+    <style>
+      :root {
+        --primary-color: #4f46e5;
+        --primary-dark: #4338ca;
+        --primary-light: #c7d2fe;
+        --secondary-color: #f59e0b;
+        --secondary-dark: #d97706;
+        --secondary-light: #fef3c7;
+        --success-color: #10b981;
+        --danger-color: #ef4444;
+        --warning-color: #f59e0b;
+        --info-color: #3b82f6;
+        --light-bg: #f9fafb;
+        --light-bg-alt: #f3f4f6;
+        --dark-bg: #111827;
+        --dark-bg-alt: #1f2937;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        --text-light: #f9fafb;
+        --border-color: #e5e7eb;
+        --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+          0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --hover-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+
+      body {
+        font-family: "Vazirmatn", "Tahoma", sans-serif;
+        background-color: var(--light-bg);
+        padding: 0;
+        margin: 0;
+        color: var(--text-dark);
+      }
+
+      .navbar {
+        background-color: transparent;
+        transition: all 0.3s ease;
+        padding: 1rem;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+      }
+
+      .navbar-scrolled {
+        background-color: white;
+        box-shadow: var(--card-shadow);
+        position: fixed;
+      }
+
+      .brand-logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: white;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        transition: all 0.3s ease;
+      }
+
+      .navbar-scrolled .brand-logo {
+        color: var(--primary-color);
+      }
+
+      .brand-logo i {
+        color: var(--secondary-color);
+        margin-left: 0.5rem;
+        font-size: 1.8rem;
+      }
+
+      .hero-section {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--primary-dark)
+        );
+        color: white;
+        padding: 8rem 0 4rem 0;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 15px;
+        position: relative;
+        z-index: 2;
+      }
+
+      .hero-title {
+        font-weight: 800;
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(90deg, white, var(--secondary-light));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .hero-subtitle {
+        font-weight: 400;
+        font-size: 1.25rem;
+        margin-bottom: 2rem;
+        opacity: 0.9;
+        max-width: 600px;
+      }
+
+      .hero-image {
+        position: relative;
+        text-align: center;
+      }
+
+      .hero-image img {
+        max-width: 90%;
+        height: auto;
+        border-radius: 12px;
+        box-shadow: var(--hover-shadow);
+        transform: perspective(1000px) rotateY(-5deg);
+        transition: all 0.5s ease;
+      }
+
+      .hero-image img:hover {
+        transform: perspective(1000px) rotateY(0deg);
+      }
+
+      .hero-shape {
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 100%;
+        z-index: 1;
+      }
+
+      .feature-item {
+        display: inline-flex;
+        align-items: center;
+        margin-right: 2rem;
+        margin-bottom: 1rem;
+        color: white;
+      }
+
+      .feature-item i {
+        font-size: 1.5rem;
+        margin-left: 0.5rem;
+        color: var(--secondary-color);
+      }
+
+      .main-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 15px;
+        position: relative;
+      }
+
+      .search-card {
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        transition: all 0.3s ease;
+        margin-top: -4rem;
+        position: relative;
+        z-index: 10;
+        border-top: 4px solid var(--primary-color);
+      }
+
+      .search-card:hover {
+        box-shadow: var(--hover-shadow);
+      }
+
+      .section-title {
+        position: relative;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        display: inline-block;
+      }
+
+      .section-title::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 60px;
+        height: 4px;
+        background: var(--primary-color);
+        border-radius: 2px;
+      }
+
+      .form-label {
+        font-weight: 500;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+      }
+
+      .form-label i {
+        color: var(--primary-color);
+        margin-left: 0.5rem;
+      }
+
+      .form-control,
+      .form-select {
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        font-size: 1rem;
+      }
+
+      .form-control:focus,
+      .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.2);
+      }
+
+      .form-control::placeholder {
+        color: var(--text-muted);
+        opacity: 0.7;
+      }
+
+      .input-with-icon {
+        position: relative;
+      }
+
+      .input-with-icon i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        transition: all 0.3s ease;
+      }
+
+      .input-with-icon input:focus + i,
+      .input-with-icon select:focus + i {
+        color: var(--primary-color);
+      }
+
+      .form-float-label {
+        position: relative;
+      }
+
+      .form-float-label label {
+        position: absolute;
+        top: -10px;
+        right: 15px;
+        background: white;
+        padding: 0 8px;
+        font-size: 0.85rem;
+        color: var(--primary-color);
+        border-radius: 4px;
+        z-index: 1;
+      }
+
+      .custom-checkbox {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        background: var(--light-bg-alt);
+        border-radius: 10px;
+        margin-bottom: 0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .custom-checkbox:hover {
+        background: var(--primary-light);
+      }
+
+      .custom-checkbox input {
+        margin-left: 0.5rem;
+      }
+
+      .btn-primary {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        border-radius: 10px;
+        padding: 0.85rem 2rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        font-size: 1.1rem;
+      }
+
+      .btn-primary:hover {
+        background-color: var(--primary-dark);
+        border-color: var(--primary-dark);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(79, 70, 229, 0.3);
+      }
+
+      .btn-primary::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          120deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transform: translateX(-100%);
+        transition: 0.6s;
+      }
+
+      .btn-primary:hover::before {
+        transform: translateX(100%);
+      }
+
+      .search-tabs {
+        display: flex;
+        margin-bottom: 2rem;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .search-tab {
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--text-muted);
+        position: relative;
+        transition: all 0.3s ease;
+      }
+
+      .search-tab.active {
+        color: var(--primary-color);
+      }
+
+      .search-tab.active::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background-color: var(--primary-color);
+        border-top-left-radius: 3px;
+        border-top-right-radius: 3px;
+      }
+
+      .search-tab:hover {
+        color: var(--primary-color);
+      }
+
+      .form-row-animated {
+        transition: all 0.3s ease;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeInUp 0.5s forwards;
+      }
+
+      @keyframes fadeInUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .property-card {
+        transition: all 0.4s ease;
+        margin-bottom: 2rem;
+      }
+
+      .property-card:hover {
+        transform: translateY(-10px);
+      }
+
+      .card {
+        border-radius: 16px;
+        border: none;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+      }
+
+      .card-header {
+        background-color: #f8fafc;
+        border-bottom: 1px solid var(--border-color);
+        padding: 1.25rem 1.5rem;
+      }
+
+      .property-title {
+        color: var(--text-dark);
+        font-weight: 700;
+        font-size: 1.2rem;
+        margin: 0;
+      }
+
+      .similarity-score {
+        background-color: var(--secondary-color);
+        font-weight: 600;
+        padding: 0.5rem 0.85rem;
+        font-size: 0.9rem;
+        border-radius: 2rem;
+        color: white;
+      }
+
+      .value-display {
+        font-size: 1.6rem;
+        color: var(--primary-color);
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+      }
+
+      .small-card {
+        height: 100%;
+        transition: all 0.3s ease;
+        border-radius: 12px;
+        border-bottom: 3px solid transparent;
+      }
+
+      .small-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--hover-shadow);
+      }
+
+      .rent-card {
+        border-bottom-color: var(--info-color);
+      }
+
+      .deposit-card {
+        border-bottom-color: var(--success-color);
+      }
+
+      .sale-card {
+        border-bottom-color: var(--secondary-color);
+      }
+
+      .transformable-card {
+        border-bottom-color: var(--primary-color);
+      }
+
+      .price-label {
+        display: inline-block;
+        font-size: 0.85rem;
+        color: white;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        margin-bottom: 0.5rem;
+      }
+
+      .rent-label {
+        background-color: var(--info-color);
+      }
+
+      .deposit-label {
+        background-color: var(--success-color);
+      }
+
+      .sale-label {
+        background-color: var(--secondary-color);
+      }
+
+      .transformable-label {
+        background-color: var(--primary-color);
+      }
+
+      .price-section {
+        background-color: #f0f9ff;
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .price-card {
+        background-color: white;
+        border-radius: 12px;
+      }
+
+      .card-title {
+        color: var(--text-dark);
+        font-weight: 600;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+
+      .card-title i {
+        margin-left: 0.5rem;
+        color: var(--primary-color);
+      }
+
+      .details-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.75rem;
+      }
+
+      .details-item strong {
+        min-width: 120px;
+        color: var(--text-dark);
+      }
+
+      .details-icon {
+        color: var(--primary-color);
+        font-size: 1.1rem;
+        margin-left: 0.75rem;
+      }
+
+      .feature-badge {
+        font-size: 0.85rem;
+        padding: 0.45rem 0.85rem;
+        margin-left: 0.5rem;
+        border-radius: 50rem;
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        font-weight: 500;
+      }
+
+      .feature-badge i {
+        margin-left: 0.4rem;
+      }
+
+      .elevator-badge {
+        background-color: #8b5cf6 !important;
+      }
+
+      .parking-badge {
+        background-color: #10b981 !important;
+      }
+
+      .loading-spinner {
+        display: none;
+        text-align: center;
+        margin: 3rem 0;
+      }
+
+      .spinner-container {
+        background-color: white;
+        display: inline-block;
+        padding: 2rem 3rem;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+      }
+
+      .spinner-text {
+        margin-top: 1.5rem;
+        font-weight: 600;
+        color: var(--primary-color);
+      }
+
+      .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+      }
+
+      .results-stats {
+        background-color: var(--light-bg-alt);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        color: var(--text-dark);
+        font-weight: 500;
+      }
+
+      .results-filter {
+        display: flex;
+        align-items: center;
+      }
+
+      .filter-label {
+        margin-left: 0.75rem;
+        color: var(--text-dark);
+        font-weight: 500;
+      }
+
+      .filter-select {
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        padding: 0.5rem 1rem;
+        color: var(--text-dark);
+        font-weight: 500;
+      }
+
+      @media (max-width: 992px) {
+        .hero-title {
+          font-size: 2rem;
+        }
+        .hero-subtitle {
+          font-size: 1.1rem;
+        }
+        .hero-section {
+          padding: 6rem 0 3rem 0;
+        }
+        .hero-image {
+          margin-top: 2rem;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .hero-section {
+          text-align: center;
+        }
+        .hero-subtitle {
+          margin: 0 auto 2rem auto;
+        }
+        .feature-item {
+          margin-right: 1rem;
+        }
+        .search-card {
+          padding: 1.5rem;
+        }
+        .value-display {
+          font-size: 1.3rem;
+        }
+        .details-item strong {
+          min-width: 100px;
+        }
+      }
+
+      /* Map styles */
+      #map-container {
+        margin-top: 30px;
+        height: 400px;
+        width: 100%;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+        transition: all 0.3s ease;
+      }
+
+      /* Auth styles */
+      .nav-buttons {
+        display: flex;
+        align-items: center;
+      }
+
+      #auth-button {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .input-with-icon {
+        position: relative;
+      }
+
+      .input-with-icon input {
+        padding-right: 40px;
+      }
+
+      .input-with-icon i {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--secondary-color);
+      }
+
+      .verification-code-container {
+        display: flex;
+        justify-content: center;
+        margin: 1rem 0;
+      }
+
+      .verification-code-input {
+        max-width: 180px;
+        text-align: center;
+        letter-spacing: 0.1em;
+        font-size: 1.5rem;
+      }
+
+      .user-profile {
+        display: flex;
+        align-items: center;
+        padding: 1rem 0;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid #eee;
+      }
+
+      .user-avatar {
+        font-size: 3rem;
+        margin-right: 1rem;
+        color: var(--primary-color);
+      }
+
+      .user-info h5 {
+        margin: 0;
+        font-weight: 600;
+      }
+
+      .user-info p {
+        margin: 0;
+        color: #666;
+      }
+
+      .account-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .account-menu li {
+        margin-bottom: 0.5rem;
+      }
+
+      .account-menu li a {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        color: #333;
+        text-decoration: none;
+        transition: all 0.2s ease;
+      }
+
+      .account-menu li a:hover {
+        background-color: #f5f5f5;
+      }
+
+      .account-menu li a i {
+        margin-left: 0.75rem;
+        font-size: 1.2rem;
+        color: var(--secondary-color);
+      }
+
+      .account-menu li a.text-danger i {
+        color: #dc3545;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a href="/" class="brand-logo">
+          <i class="bi bi-houses-fill"></i>
+          چند تومان
+        </a>
+        <div class="nav-buttons">
+          <button id="auth-button" class="btn btn-outline-primary">
+            <i class="bi bi-person"></i>
+            ورود / ثبت نام
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Auth Modals -->
+    <div class="modal fade" id="phoneModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">ورود / ثبت نام</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="phoneForm">
+              <div class="mb-3">
+                <label for="phoneNumber" class="form-label">شماره موبایل</label>
+                <div class="input-with-icon">
+                  <input
+                    type="tel"
+                    class="form-control"
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    placeholder="مثال: 09123456789"
+                    required
+                    pattern="^(0|98|\+98)9\d{9}$"
+                  />
+                  <i class="bi bi-phone"></i>
+                </div>
+                <div class="form-text">
+                  کد تایید به این شماره ارسال خواهد شد
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">
+                <span id="phone-submit-text">دریافت کد تایید</span>
+                <div
+                  id="phone-spinner"
+                  class="spinner-border spinner-border-sm ms-2 d-none"
+                  role="status"
+                >
+                  <span class="visually-hidden">در حال ارسال...</span>
+                </div>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
+      id="verificationModal"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">تایید شماره موبایل</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="verificationForm">
+              <input type="hidden" id="verification-phone" name="phoneNumber" />
+              <input
+                type="hidden"
+                id="verification-is-new-user"
+                name="isNewUser"
+                value="false"
+              />
+
+              <div class="mb-3 text-center">
+                <p>
+                  کد تایید برای شماره <span id="display-phone"></span> ارسال شد
+                </p>
+                <div class="verification-code-container">
+                  <input
+                    type="text"
+                    class="form-control verification-code-input"
+                    maxlength="6"
+                    id="verificationCode"
+                    name="verificationCode"
+                    placeholder="کد تایید"
+                    required
+                  />
+                </div>
+                <div class="mt-2">
+                  <a
+                    href="#"
+                    id="resend-code"
+                    class="text-muted small disabled"
+                  >
+                    <span id="resend-timer">ارسال مجدد کد (۲:۰۰)</span>
+                  </a>
+                </div>
+              </div>
+
+              <div id="user-details-section" class="d-none">
+                <div class="mb-3">
+                  <label for="name" class="form-label"
+                    >نام و نام خانوادگی</label
+                  >
+                  <div class="input-with-icon">
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="name"
+                      name="name"
+                    />
+                    <i class="bi bi-person"></i>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label for="email" class="form-label">ایمیل (اختیاری)</label>
+                  <div class="input-with-icon">
+                    <input
+                      type="email"
+                      class="form-control"
+                      id="email"
+                      name="email"
+                    />
+                    <i class="bi bi-envelope"></i>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label for="password" class="form-label">رمز عبور</label>
+                  <div class="input-with-icon">
+                    <input
+                      type="password"
+                      class="form-control"
+                      id="password"
+                      name="password"
+                      minlength="6"
+                    />
+                    <i class="bi bi-lock"></i>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100">
+                <span id="verification-submit-text">تایید و ورود</span>
+                <div
+                  id="verification-spinner"
+                  class="spinner-border spinner-border-sm ms-2 d-none"
+                  role="status"
+                >
+                  <span class="visually-hidden">در حال بررسی...</span>
+                </div>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="accountModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">حساب کاربری</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="user-profile">
+              <div class="user-avatar">
+                <i class="bi bi-person-circle"></i>
+              </div>
+              <div class="user-info">
+                <h5 id="user-name">نام کاربر</h5>
+                <p id="user-phone">شماره موبایل</p>
+              </div>
+            </div>
+
+            <ul class="account-menu">
+              <li>
+                <a href="#" id="saved-properties-link">
+                  <i class="bi bi-heart"></i>
+                  املاک ذخیره شده
+                </a>
+              </li>
+              <li>
+                <a href="#" id="recent-searches-link">
+                  <i class="bi bi-clock-history"></i>
+                  جستجوهای اخیر
+                </a>
+              </li>
+              <li>
+                <a href="#" id="edit-profile-link">
+                  <i class="bi bi-pencil"></i>
+                  ویرایش پروفایل
+                </a>
+              </li>
+              <li>
+                <a href="#" id="logout-link" class="text-danger">
+                  <i class="bi bi-box-arrow-right"></i>
+                  خروج از حساب کاربری
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="hero-section">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-lg-6 hero-content">
+            <h1 class="hero-title" data-aos="fade-up">
+              پیش‌بینی هوشمند قیمت املاک
+            </h1>
+            <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="100">
+              با استفاده از هوش مصنوعی و یادگیری ماشین، قیمت واقعی ملک خود را با
+              دقت بالا تخمین بزنید
+            </p>
+
+            <div class="hero-features" data-aos="fade-up" data-aos-delay="200">
+              <div class="feature-item">
+                <i class="bi bi-graph-up"></i>
+                <span>تخمین دقیق قیمت</span>
+              </div>
+              <div class="feature-item">
+                <i class="bi bi-lightning-charge"></i>
+                <span>نتایج آنی</span>
+              </div>
+              <div class="feature-item">
+                <i class="bi bi-shield-check"></i>
+                <span>اطلاعات به روز بازار</span>
+              </div>
+            </div>
+          </div>
+          <div
+            class="col-lg-6 hero-image"
+            data-aos="fade-left"
+            data-aos-delay="300"
+          >
+            <img
+              src="https://plus.unsplash.com/premium_photo-1684787022232-a4a75c95cf7f?w=600"
+              alt="نمای ساختمان مدرن"
+              onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600';"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="hero-shape">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
+          <path
+            fill="#f9fafb"
+            fill-opacity="1"
+            d="M0,256L48,229.3C96,203,192,149,288,149.3C384,149,480,203,576,224C672,245,768,235,864,208C960,181,1056,139,1152,133.3C1248,128,1344,160,1392,176L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
+          ></path>
+        </svg>
+      </div>
+    </section>
+
+    <div class="main-container">
+      <div class="search-card" data-aos="fade-up" data-aos-delay="400">
+        <div class="search-tabs">
+          <div class="search-tab active" data-tab="buy">
+            <i class="bi bi-shop me-2"></i> خرید ملک
+          </div>
+          <div class="search-tab" data-tab="rent">
+            <i class="bi bi-house-door me-2"></i> اجاره ملک
+          </div>
+        </div>
+
+        <h2 class="section-title">جستجوی هوشمند ملک</h2>
+
+        <form id="propertyForm" class="mb-4">
+          <div class="row mb-4 form-row-animated" style="animation-delay: 0.1s">
+            <div class="col-md-6 mb-3">
+              <div class="form-float-label">
+                <label for="property_type">نوع ملک</label>
+                <div class="input-with-icon">
+                  <select
+                    class="form-select"
+                    id="property_type"
+                    name="property_type"
+                    required
+                  >
+                    <option value="">انتخاب کنید</option>
+                    <option value="apartment-sell">آپارتمان</option>
+                    <option value="house-villa-sell">ویلا</option>
+                  </select>
+                  <i class="bi bi-building"></i>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="form-float-label">
+                <label for="city_slug">شهر</label>
+                <div class="input-with-icon">
+                  <select
+                    class="form-select"
+                    id="city_slug"
+                    name="city_slug"
+                    required
+                  >
+                    <option value="">انتخاب کنید</option>
+                  </select>
+                  <i class="bi bi-geo-alt"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-4 form-row-animated" style="animation-delay: 0.2s">
+            <div class="col-md-6 mb-3">
+              <div class="form-float-label">
+                <label for="neighborhood_slug">محله</label>
+                <div class="input-with-icon">
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="neighborhood_slug"
+                    name="neighborhood_slug"
+                    placeholder="نام محله را وارد کنید"
+                  />
+                  <i class="bi bi-pin-map"></i>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="form-float-label">
+                <label for="building_size">متراژ (متر مربع)</label>
+                <div class="input-with-icon">
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="building_size"
+                    name="building_size"
+                    placeholder="مثال: 85"
+                    required
+                  />
+                  <i class="bi bi-rulers"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-4 form-row-animated" style="animation-delay: 0.3s">
+            <div class="col-md-6 mb-3">
+              <div class="form-float-label">
+                <label for="rooms_count">تعداد اتاق</label>
+                <div class="input-with-icon">
+                  <select
+                    class="form-select"
+                    id="rooms_count"
+                    name="rooms_count"
+                  >
+                    <option value="">انتخاب کنید</option>
+                    <option value="یک">۱</option>
+                    <option value="دو">۲</option>
+                    <option value="سه">۳</option>
+                    <option value="چهار">۴</option>
+                    <option value="پنج">۵</option>
+                  </select>
+                  <i class="bi bi-door-open"></i>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="form-float-label">
+                <label for="floor">طبقه</label>
+                <div class="input-with-icon">
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="floor"
+                    name="floor"
+                    placeholder="مثال: 3"
+                  />
+                  <i class="bi bi-layers"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-4 form-row-animated" style="animation-delay: 0.4s">
+            <div class="col-md-6 mb-3">
+              <label class="custom-checkbox" for="has_elevator">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="has_elevator"
+                  name="has_elevator"
+                />
+                <i class="bi bi-arrow-down-up"></i>
+                آسانسور
+              </label>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="custom-checkbox" for="has_parking">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="has_parking"
+                  name="has_parking"
+                />
+                <i class="bi bi-p-square"></i>
+                پارکینگ
+              </label>
+            </div>
+          </div>
+
+          <div
+            class="text-center form-row-animated"
+            style="animation-delay: 0.5s"
+          >
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="bi bi-search me-2"></i> جستجوی ملک مشابه
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="loading-spinner" class="loading-spinner">
+        <div class="spinner-container">
+          <div
+            class="spinner-border text-primary"
+            role="status"
+            style="width: 3rem; height: 3rem"
+          >
+            <span class="visually-hidden">در حال بارگذاری...</span>
+          </div>
+          <p class="spinner-text">در حال جستجوی املاک مشابه...</p>
+        </div>
+      </div>
+
+      <div id="results" class="mt-5" style="display: none">
+        <div class="results-header">
+          <h2 class="section-title">املاک مشابه یافت شده</h2>
+          <div class="results-stats">
+            <span id="results-count">0</span> ملک پیدا شد
+          </div>
+        </div>
+
+        <div class="results-filter mb-4">
+          <span class="filter-label">مرتب‌سازی براساس:</span>
+          <select class="filter-select" id="sort-results">
+            <option value="similarity">میزان تشابه</option>
+            <option value="price-asc">قیمت (کم به زیاد)</option>
+            <option value="price-desc">قیمت (زیاد به کم)</option>
+            <option value="size">متراژ</option>
+          </select>
+        </div>
+
+        <!-- Map Section -->
+        <div class="map-card mb-4" data-aos="fade-up">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">
+              <i class="bi bi-geo-alt me-2"></i>موقعیت املاک روی نقشه
+            </h4>
+            <button id="toggle-map" class="btn btn-sm btn-outline-primary">
+              پنهان کردن نقشه
+            </button>
+          </div>
+          <div id="map-container">
+            <div id="properties-map"></div>
+          </div>
+        </div>
+
+        <div id="properties-container">
+          <!-- Properties will be inserted here -->
+        </div>
+
+        <template id="property-template">
+          <div class="property-card" data-aos="fade-up">
+            <div class="card">
+              <div
+                class="card-header d-flex justify-content-between align-items-center"
+              >
+                <h5 class="property-title">عنوان ملک</h5>
+                <span class="similarity-score">امتیاز تشابه: 95%</span>
+              </div>
+              <div class="card-body">
+                <div class="price-section">
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <div class="card price-card small-card rent-card">
+                        <div class="card-body">
+                          <span class="price-label rent-label">اجاره</span>
+                          <h5 class="card-title">
+                            <i class="bi bi-currency-dollar"></i> قیمت اجاره
+                          </h5>
+                          <p class="card-text value-display rent-value">0</p>
+                          <p class="text-muted">تومان / ماهیانه</p>
+                          <p
+                            class="text-muted rent-note"
+                            style="display: none; font-size: 0.8em"
+                          >
+                            تخمین بر اساس 1% ارزش سالیانه
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <div class="card price-card small-card deposit-card">
+                        <div class="card-body">
+                          <span class="price-label deposit-label">ودیعه</span>
+                          <h5 class="card-title">
+                            <i class="bi bi-safe"></i> ودیعه
+                          </h5>
+                          <p class="card-text value-display credit-value">0</p>
+                          <p class="text-muted">تومان</p>
+                          <p
+                            class="text-muted deposit-note"
+                            style="display: none; font-size: 0.8em"
+                          >
+                            تخمین بر اساس 30% ارزش ملک
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <div
+                        class="card price-card small-card transformable-card"
+                      >
+                        <div class="card-body">
+                          <span class="price-label transformable-label"
+                            >قابل تبدیل</span
+                          >
+                          <h5 class="card-title">
+                            <i class="bi bi-arrow-left-right"></i> اجاره قابل
+                            تبدیل
+                          </h5>
+                          <p class="card-text value-display transformable-rent">
+                            0
+                          </p>
+                          <p class="text-muted">تومان / ماهیانه</p>
+                          <p
+                            class="text-muted trans-rent-note"
+                            style="display: none; font-size: 0.8em"
+                          >
+                            تخمین بر اساس 1.5% ارزش سالیانه
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <div
+                        class="card price-card small-card transformable-card"
+                      >
+                        <div class="card-body">
+                          <span class="price-label transformable-label"
+                            >قابل تبدیل</span
+                          >
+                          <h5 class="card-title">
+                            <i class="bi bi-arrow-left-right"></i> ودیعه قابل
+                            تبدیل
+                          </h5>
+                          <p
+                            class="card-text value-display transformable-credit"
+                          >
+                            0
+                          </p>
+                          <p class="text-muted">تومان</p>
+                          <p
+                            class="text-muted trans-deposit-note"
+                            style="display: none; font-size: 0.8em"
+                          >
+                            تخمین بر اساس 15% ارزش ملک
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="card mb-4 sale-price-card sale-card"
+                  style="display: none"
+                >
+                  <div class="card-body">
+                    <span class="price-label sale-label">خرید</span>
+                    <h5 class="card-title">
+                      <i class="bi bi-tag"></i> قیمت فروش
+                    </h5>
+                    <p class="card-text value-display sale-price">0</p>
+                    <p class="text-muted">تومان</p>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-body">
+                    <h5 class="card-title">
+                      <i class="bi bi-info-circle"></i> مشخصات ملک
+                    </h5>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <div class="details-item">
+                          <i class="bi bi-building details-icon"></i>
+                          <strong>نوع ملک:</strong>
+                          <span class="property-type"></span>
+                        </div>
+                        <div class="details-item">
+                          <i class="bi bi-geo-alt details-icon"></i>
+                          <strong>شهر:</strong>
+                          <span class="city"></span>
+                        </div>
+                        <div class="details-item">
+                          <i class="bi bi-pin-map details-icon"></i>
+                          <strong>محله:</strong>
+                          <span class="neighborhood"></span>
+                        </div>
+                        <div class="details-item">
+                          <i class="bi bi-rulers details-icon"></i>
+                          <strong>متراژ:</strong>
+                          <span class="size"></span> متر مربع
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="details-item">
+                          <i class="bi bi-door-open details-icon"></i>
+                          <strong>تعداد اتاق:</strong>
+                          <span class="rooms"></span>
+                        </div>
+                        <div class="details-item">
+                          <i class="bi bi-layers details-icon"></i>
+                          <strong>طبقه:</strong>
+                          <span class="floor"></span>
+                        </div>
+                        <div class="details-item">
+                          <i class="bi bi-calendar3 details-icon"></i>
+                          <strong>سال ساخت:</strong>
+                          <span class="year"></span>
+                        </div>
+                        <div class="details-item">
+                          <i class="bi bi-check-circle details-icon"></i>
+                          <strong>امکانات:</strong>
+                          <div>
+                            <span
+                              class="elevator-badge feature-badge me-1"
+                              style="display: none"
+                              ><i class="bi bi-arrow-down-up"></i>آسانسور</span
+                            >
+                            <span
+                              class="parking-badge feature-badge"
+                              style="display: none"
+                              ><i class="bi bi-p-square"></i>پارکینگ</span
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-content">
+        <p><i class="bi bi-houses-fill me-2"></i> چند تومان &copy; ۱۴۰۳</p>
+        <p class="small">سیستم هوشمند تخمین قیمت املاک</p>
+      </div>
+    </footer>
+
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // Test API connectivity to help diagnose CORS/proxy issues
+        testApiConnectivity();
+        
+        // Load cities when the page loads
+        loadCities();
+
+        // Initialize AOS
+        AOS.init({
+          duration: 800,
+          once: true,
+        });
+
+        // Initialize Bootstrap components
+        initBootstrapComponents();
+
+        // Initialize authentication
+        initAuth();
+
+        // Preload map to test if it works
+        preloadMap();
+
+        // Navbar scroll behavior
+        window.addEventListener("scroll", function () {
+          const navbar = document.querySelector(".navbar");
+          if (window.scrollY > 50) {
+            navbar.classList.add("navbar-scrolled");
+          } else {
+            navbar.classList.remove("navbar-scrolled");
+          }
+        });
+
+        // Search tabs functionality
+        document.querySelectorAll(".search-tab").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            // Remove active class from all tabs
+            document.querySelectorAll(".search-tab").forEach((t) => {
+              t.classList.remove("active");
+            });
+
+            // Add active class to clicked tab
+            tab.classList.add("active");
+
+            // Update form based on selected tab
+            const tabType = tab.getAttribute("data-tab");
+            if (tabType === "rent") {
+              // Change property type options for rent
+              const propertyTypeSelect =
+                document.getElementById("property_type");
+              propertyTypeSelect.innerHTML = `
+                <option value="">انتخاب کنید</option>
+                <option value="apartment-rent">آپارتمان</option>
+                <option value="house-villa-rent">ویلا</option>
+              `;
+            } else {
+              // Change property type options for buy
+              const propertyTypeSelect =
+                document.getElementById("property_type");
+              propertyTypeSelect.innerHTML = `
+                <option value="">انتخاب کنید</option>
+                <option value="apartment-sell">آپارتمان</option>
+                <option value="house-villa-sell">ویلا</option>
+              `;
+            }
+          });
+        });
+
+        // Sort results functionality
+        document
+          .getElementById("sort-results")
+          .addEventListener("change", function () {
+            const sortBy = this.value;
+            const container = document.getElementById("properties-container");
+            const items = Array.from(container.children);
+
+            // Sort items based on selected option
+            items.sort((a, b) => {
+              if (sortBy === "similarity") {
+                const scoreA = parseFloat(
+                  a
+                    .querySelector(".similarity-score")
+                    .textContent.match(/\d+/)[0]
+                );
+                const scoreB = parseFloat(
+                  b
+                    .querySelector(".similarity-score")
+                    .textContent.match(/\d+/)[0]
+                );
+                return scoreB - scoreA;
+              } else if (sortBy === "price-asc" || sortBy === "price-desc") {
+                const priceA = parseFloat(
+                  a
+                    .querySelector(".sale-price")
+                    ?.textContent.replace(/[^\d]/g, "") ||
+                    a
+                      .querySelector(".rent-value")
+                      .textContent.replace(/[^\d]/g, "")
+                );
+                const priceB = parseFloat(
+                  b
+                    .querySelector(".sale-price")
+                    ?.textContent.replace(/[^\d]/g, "") ||
+                    b
+                      .querySelector(".rent-value")
+                      .textContent.replace(/[^\d]/g, "")
+                );
+                return sortBy === "price-asc"
+                  ? priceA - priceB
+                  : priceB - priceA;
+              } else if (sortBy === "size") {
+                const sizeA = parseFloat(a.querySelector(".size").textContent);
+                const sizeB = parseFloat(b.querySelector(".size").textContent);
+                return sizeB - sizeA;
+              }
+              return 0;
+            });
+
+            // Clear and reappend sorted items
+            container.innerHTML = "";
+            items.forEach((item) => container.appendChild(item));
+          });
+      });
+
+      // Test API connectivity
+      function testApiConnectivity() {
+        console.log('Testing API connectivity...');
+        
+        // Display a loading message
+        const apiTestMessage = document.createElement('div');
+        apiTestMessage.className = 'alert alert-info small';
+        apiTestMessage.id = 'api-connectivity-test';
+        apiTestMessage.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>در حال بررسی اتصال به سرور...';
+        
+        // Insert after the navbar
+        const navbar = document.querySelector('.navbar');
+        if (navbar && navbar.nextElementSibling) {
+          navbar.parentNode.insertBefore(apiTestMessage, navbar.nextElementSibling);
+        }
+        
+        // Test endpoints
+        const endpoints = [
+          { url: '/api/properties/cities', method: 'GET', name: 'Cities API' },
+          { url: '/api/health', method: 'GET', name: 'Health Check API' }
+        ];
+        
+        const testResults = [];
+        
+        // Create a promise for each endpoint test
+        const testPromises = endpoints.map(endpoint => {
+          return fetch(endpoint.url, { 
+              method: endpoint.method,
+              cache: 'no-cache',
+              headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => {
+              testResults.push({
+                endpoint: endpoint.name,
+                url: endpoint.url,
+                status: response.status,
+                ok: response.ok,
+                statusText: response.statusText
+              });
+              return response.ok;
+            })
+            .catch(error => {
+              testResults.push({
+                endpoint: endpoint.name,
+                url: endpoint.url,
+                error: error.message,
+                ok: false
+              });
+              return false;
+            });
+        });
+        
+        // Wait for all tests to complete
+        Promise.all(testPromises).then(results => {
+          console.log('API connectivity test results:', testResults);
+          
+          // Check if any endpoint succeeded
+          const anySuccess = results.some(r => r === true);
+          
+          // Update the message based on results
+          const testMessageElement = document.getElementById('api-connectivity-test');
+          if (testMessageElement) {
+            if (anySuccess) {
+              testMessageElement.className = 'alert alert-success small';
+              testMessageElement.innerHTML = '<i class="bi bi-check-circle me-2"></i>اتصال به سرور برقرار است.';
+              
+              // Remove the message after 5 seconds
+              setTimeout(() => {
+                testMessageElement.style.opacity = '0';
+                testMessageElement.style.transition = 'opacity 0.5s';
+                setTimeout(() => testMessageElement.remove(), 500);
+              }, 5000);
+            } else {
+              testMessageElement.className = 'alert alert-danger small';
+              testMessageElement.innerHTML = '<i class="bi bi-exclamation-triangle me-2"></i>خطا در اتصال به سرور. ممکن است نیاز به پروکسی یا تنظیمات CORS باشد.';
+              
+              // Add details button
+              const detailsButton = document.createElement('button');
+              detailsButton.className = 'btn btn-sm btn-outline-danger ms-2';
+              detailsButton.textContent = 'جزئیات';
+              detailsButton.onclick = function() {
+                alert(`نتایج تست اتصال به API:\n\n${testResults.map(r => 
+                  `${r.endpoint} (${r.url}):\n${r.ok ? 'موفق' : 'ناموفق'} - ${r.status || ''} ${r.statusText || ''} ${r.error || ''}`
+                ).join('\n\n')}`);
+              };
+              testMessageElement.appendChild(detailsButton);
+            }
+          }
+        });
+      }
+      
+      // Load cities when the page loads
+      async function loadCities() {
+        try {
+          const response = await fetch("/api/properties/cities");
+          const cities = await response.json();
+
+          const citySelect = document.getElementById("city_slug");
+          // Clear existing options except the first one
+          citySelect.innerHTML = '<option value="">انتخاب کنید</option>';
+
+          // Add cities to select element
+          cities.forEach((city) => {
+            const option = document.createElement("option");
+            option.value = city.slug;
+            option.textContent = city.name;
+            citySelect.appendChild(option);
+          });
+        } catch (error) {
+          console.error("Error loading cities:", error);
+          alert("خطا در دریافت لیست شهرها");
+        }
+      }
+
+      // Preload map to validate if it works
+      function preloadMap() {
+        console.log("Testing map connectivity...");
+
+        // Create a simple fetch test to check connectivity
+        Promise.all([
+          fetch("https://www.openstreetmap.org/favicon.ico", {
+            method: "HEAD",
+            mode: "no-cors",
+            cache: "no-cache",
+            timeout: 5000,
+          }).catch((e) => null),
+          fetch("https://stamen-tiles.a.ssl.fastly.net/favicon.ico", {
+            method: "HEAD",
+            mode: "no-cors",
+            cache: "no-cache",
+            timeout: 5000,
+          }).catch((e) => null),
+        ])
+          .then((responses) => {
+            // Check if any responses worked
+            const anySuccess = responses.some((r) => r !== null);
+
+            if (!anySuccess) {
+              console.warn("Map connectivity test failed. Using offline mode");
+              // Show a warning
+              const mapWarning = document.createElement("div");
+              mapWarning.className = "alert alert-warning text-center my-3";
+              mapWarning.innerHTML =
+                '<i class="bi bi-wifi-off me-2"></i>مشکل در اتصال به سرویس نقشه. لطفا از فیلترشکن استفاده کنید';
+
+              const formElement = document.getElementById("propertyForm");
+              if (formElement) {
+                formElement.parentNode.insertBefore(
+                  mapWarning,
+                  formElement.nextSibling
+                );
+              }
+            } else {
+              console.log("Basic map connectivity test passed");
+            }
+          })
+          .catch((error) => {
+            console.error("Error in map connectivity test:", error);
+          });
+      }
+
+      document
+        .getElementById("propertyForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          // Show loading spinner
+          document.getElementById("loading-spinner").style.display = "block";
+          // Hide previous results if any
+          document.getElementById("results").style.display = "none";
+
+          const formData = new FormData(e.target);
+          const data = Object.fromEntries(formData.entries());
+
+          // Convert checkbox values to boolean
+          data.has_elevator = formData.get("has_elevator") === "on";
+          data.has_parking = formData.get("has_parking") === "on";
+
+          try {
+            const response = await fetch("/api/properties/match", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(data),
+            });
+
+            const result = await response.json();
+
+            // Hide loading spinner
+            document.getElementById("loading-spinner").style.display = "none";
+
+            if (response.ok) {
+              // Clear previous results
+              const container = document.getElementById("properties-container");
+              container.innerHTML = "";
+
+              // Get the template
+              const template = document.getElementById("property-template");
+
+              // Format numbers with commas
+              const formatNumber = (num) =>
+                num ? num.toLocaleString("fa-IR") : "0";
+
+              // Property type mapping
+              const propertyTypes = {
+                "apartment-sell": "آپارتمان",
+                "house-villa-sell": "ویلا",
+              };
+
+              // Check if we have properties in the response
+              const properties = result.properties || [result];
+
+              // Add each property
+              properties.forEach((property) => {
+                // Clone the template
+                const propertyElement = template.content.cloneNode(true);
+
+                // Set similarity score if available
+                const scoreElement =
+                  propertyElement.querySelector(".similarity-score");
+                if (property.similarity_score !== undefined) {
+                  scoreElement.textContent = `امتیاز تشابه: ${Math.round(
+                    property.similarity_score * 100
+                  )}%`;
+                } else {
+                  scoreElement.style.display = "none";
+                }
+
+                // Set title
+                propertyElement.querySelector(".property-title").textContent =
+                  property.title || "ملک مشابه";
+
+                // Update financial values
+                propertyElement.querySelector(".rent-value").textContent =
+                  formatNumber(property.rent_value);
+                propertyElement.querySelector(".credit-value").textContent =
+                  formatNumber(property.credit_value);
+                propertyElement.querySelector(
+                  ".transformable-rent"
+                ).textContent = formatNumber(property.transformable_rent);
+                propertyElement.querySelector(
+                  ".transformable-credit"
+                ).textContent = formatNumber(property.transformable_credit);
+
+                // Show/hide sale price and estimation notes
+                const saleCard =
+                  propertyElement.querySelector(".sale-price-card");
+                const rentNote = propertyElement.querySelector(".rent-note");
+                const depositNote =
+                  propertyElement.querySelector(".deposit-note");
+                const transRentNote =
+                  propertyElement.querySelector(".trans-rent-note");
+                const transDepositNote = propertyElement.querySelector(
+                  ".trans-deposit-note"
+                );
+
+                if (property.property_type === "sale") {
+                  saleCard.style.display = "block";
+                  propertyElement.querySelector(".sale-price").textContent =
+                    formatNumber(property.sale_price);
+                  rentNote.style.display = "block";
+                  depositNote.style.display = "block";
+                  transRentNote.style.display = "block";
+                  transDepositNote.style.display = "block";
+                }
+
+                // Update property details
+                propertyElement.querySelector(".property-type").textContent =
+                  propertyTypes[property.cat3_slug] || property.cat3_slug;
+                propertyElement.querySelector(".city").textContent =
+                  document.querySelector(
+                    `#city_slug option[value="${property.city_slug}"]`
+                  )?.textContent || property.city_slug;
+                propertyElement.querySelector(".neighborhood").textContent =
+                  property.neighborhood_slug || "---";
+                propertyElement.querySelector(".size").textContent =
+                  property.building_size || "---";
+                propertyElement.querySelector(".rooms").textContent =
+                  property.rooms_count || "---";
+                propertyElement.querySelector(".floor").textContent =
+                  property.floor || "---";
+                propertyElement.querySelector(".year").textContent =
+                  property.construction_year || "---";
+
+                // Show amenity badges
+                if (property.has_elevator) {
+                  propertyElement.querySelector(
+                    ".elevator-badge"
+                  ).style.display = "inline-block";
+                }
+                if (property.has_parking) {
+                  propertyElement.querySelector(
+                    ".parking-badge"
+                  ).style.display = "inline-block";
+                }
+
+                // Add to container
+                container.appendChild(propertyElement);
+              });
+
+              // Show results
+              document.getElementById("results").style.display = "block";
+
+              // Scroll to results
+              document
+                .getElementById("results")
+                .scrollIntoView({ behavior: "smooth" });
+
+              // Add properties to map after displaying them in the list
+              addPropertiesToMap(properties);
+            } else {
+              alert("خطا: " + (result.error || "ملک مشابهی یافت نشد"));
+            }
+          } catch (error) {
+            // Hide loading spinner
+            document.getElementById("loading-spinner").style.display = "none";
+            console.error("Error:", error);
+            alert("خطا در برقراری ارتباط با سرور");
+          }
+        });
+
+      // Initialize map and related functionality
+      let propertiesMap = null;
+      let markersLayer = null;
+      let mapLoadAttempts = 0;
+      const MAX_MAP_LOAD_ATTEMPTS = 3;
+
+      // Helper function to format numbers - moved to global scope
+      function formatNumber(num) {
+        return num ? num.toLocaleString("fa-IR") : "0";
+      }
+
+      // Initialize the map
+      function initMap() {
+        if (propertiesMap) return true; // Map already initialized
+
+        // Check if map element exists
+        const mapElement = document.getElementById("properties-map");
+        if (!mapElement) {
+          console.error("Map element not found");
+          return false;
+        }
+
+        console.log("Initializing map with fallback configuration...");
+
+        try {
+          // Create map centered on Iran with minimal configuration
+          propertiesMap = L.map("properties-map", {
+            center: [32.4279, 53.688],
+            zoom: 5,
+            zoomControl: true,
+            attributionControl: true,
+            fadeAnimation: false, // Disable animations which can cause errors
+            markerZoomAnimation: false,
+            preferCanvas: true, // Use canvas renderer for better performance
+          });
+
+          // Create a canvas layer for a basic offline Iran map
+          createOfflineIranMap(propertiesMap);
+
+          // Create a layer for markers
+          markersLayer = L.layerGroup().addTo(propertiesMap);
+
+          // Add toggle functionality
+          const toggleBtn = document.getElementById("toggle-map");
+          if (toggleBtn) {
+            toggleBtn.addEventListener("click", function () {
+              const mapContainer = document.getElementById("map-container");
+
+              if (mapContainer.style.display === "none") {
+                mapContainer.style.display = "block";
+                toggleBtn.textContent = "پنهان کردن نقشه";
+                // Refresh map when showing it again
+                setTimeout(() => {
+                  if (propertiesMap) {
+                    try {
+                      propertiesMap.invalidateSize();
+                    } catch (error) {
+                      console.error("Error refreshing map:", error);
+                    }
+                  }
+                }, 300);
+              } else {
+                mapContainer.style.display = "none";
+                toggleBtn.textContent = "نمایش نقشه";
+              }
+            });
+          }
+
+          console.log("Map initialized successfully");
+          return true;
+        } catch (error) {
+          console.error("Error initializing map:", error);
+
+          // Show error message in map container
+          const mapContainer = document.getElementById("map-container");
+          if (mapContainer) {
+            mapContainer.innerHTML = `
+              <div class="alert alert-danger text-center m-3">
+                <p><i class="bi bi-exclamation-triangle-fill me-2"></i>خطا در بارگذاری نقشه</p>
+                <p class="small">${error.message || "خطای ناشناخته"}</p>
+                <button id="retry-map" class="btn btn-sm btn-primary mt-2">تلاش مجدد</button>
+              </div>
+            `;
+
+            // Add retry button functionality
+            document
+              .getElementById("retry-map")
+              ?.addEventListener("click", function () {
+                mapContainer.innerHTML =
+                  '<div id="properties-map" style="height:100%;width:100%;"></div>';
+                setTimeout(initMap, 500);
+              });
+          }
+
+          return false;
+        }
+      }
+
+      // Create a basic offline Iran map
+      function createOfflineIranMap(map) {
+        // Iran provinces outline coordinates (simplified)
+        const iranProvinces = [
+          {
+            name: "Tehran",
+            coords: [
+              [35.7219, 51.3347],
+              [35.8219, 51.5347],
+              [35.6219, 51.6347],
+              [35.5219, 51.2347],
+            ],
+          },
+          {
+            name: "Isfahan",
+            coords: [
+              [32.6546, 51.668],
+              [32.8546, 51.868],
+              [32.4546, 51.968],
+              [32.3546, 51.568],
+            ],
+          },
+          {
+            name: "Shiraz",
+            coords: [
+              [29.5926, 52.5836],
+              [29.7926, 52.7836],
+              [29.3926, 52.8836],
+              [29.2926, 52.4836],
+            ],
+          },
+          {
+            name: "Mashhad",
+            coords: [
+              [36.2605, 59.6168],
+              [36.4605, 59.8168],
+              [36.0605, 59.9168],
+              [35.9605, 59.5168],
+            ],
+          },
+          {
+            name: "Tabriz",
+            coords: [
+              [38.0759, 46.2882],
+              [38.2759, 46.4882],
+              [37.8759, 46.5882],
+              [37.7759, 46.1882],
+            ],
+          },
+        ];
+
+        // Create canvas layer
+        const canvasLayer = L.canvas({ padding: 0.5 }).addTo(map);
+
+        // Draw Iran border (simplified polygon)
+        const iranBorder = [
+          [39.7916, 44.0032], // Northwest
+          [39.9994, 48.4558], // Northeast
+          [37.0163, 59.0], // East
+          [31.802, 60.5], // Southeast
+          [25.0, 60.0], // South
+          [25.0, 51.0], // Southwest
+          [30.0, 47.7], // West
+          [35.0, 45.0], // Northwest return
+        ];
+
+        // Add border polygon
+        L.polygon(iranBorder, {
+          color: "#3388ff",
+          weight: 2,
+          fillColor: "#f2f2f2",
+          fillOpacity: 0.3,
+          renderer: canvasLayer,
+        }).addTo(map);
+
+        // Add provinces
+        iranProvinces.forEach((province) => {
+          L.polygon(province.coords, {
+            color: "#3388ff",
+            weight: 1,
+            fillColor: "#3388ff",
+            fillOpacity: 0.1,
+            renderer: canvasLayer,
+          })
+            .bindTooltip(province.name)
+            .addTo(map);
+        });
+
+        // Add major cities
+        const cities = [
+          { name: "تهران", coords: [35.6892, 51.389] },
+          { name: "اصفهان", coords: [32.6546, 51.668] },
+          { name: "شیراز", coords: [29.5926, 52.5836] },
+          { name: "مشهد", coords: [36.2605, 59.6168] },
+          { name: "تبریز", coords: [38.0759, 46.2882] },
+          { name: "کرج", coords: [35.84, 50.9391] },
+          { name: "قم", coords: [34.6416, 50.8746] },
+          { name: "اهواز", coords: [31.3183, 48.6706] },
+        ];
+
+        // Add city markers
+        cities.forEach((city) => {
+          L.circleMarker(city.coords, {
+            radius: 4,
+            color: "#ff3300",
+            fillColor: "#ff3300",
+            fillOpacity: 0.8,
+            renderer: canvasLayer,
+          })
+            .bindTooltip(city.name)
+            .addTo(map);
+        });
+
+        // Add a simple grid as reference
+        for (let lat = 25; lat <= 40; lat += 5) {
+          L.polyline(
+            [
+              [lat, 44],
+              [lat, 60],
+            ],
+            {
+              color: "#aaa",
+              weight: 0.5,
+              opacity: 0.3,
+              renderer: canvasLayer,
+            }
+          ).addTo(map);
+        }
+
+        for (let lng = 45; lng <= 60; lng += 5) {
+          L.polyline(
+            [
+              [25, lng],
+              [40, lng],
+            ],
+            {
+              color: "#aaa",
+              weight: 0.5,
+              opacity: 0.3,
+              renderer: canvasLayer,
+            }
+          ).addTo(map);
+        }
+
+        // Add attribution
+        L.control
+          .attribution({
+            position: "bottomright",
+          })
+          .addAttribution('Offline Iran Map | <a href="#">چند تومان</a>')
+          .addTo(map);
+
+        return canvasLayer;
+      }
+
+      // Add markers to the map for each property
+      function addPropertiesToMap(properties) {
+        console.log("Adding properties to map:", properties.length);
+
+        // FORCE DEBUG MODE: Add mock coordinates for testing
+        const DEBUG_MODE = true;
+        if (DEBUG_MODE) {
+          console.log("DEBUG MODE ENABLED: Adding mock coordinates");
+          // Create mock properties with coordinates across Iran
+          const mockProperties = [];
+          for (let i = 0; i < 5; i++) {
+            // Clone first property if available or create new one
+            const baseProp = properties[0] || {};
+            const mockProp = { ...baseProp };
+            // Tehran coordinates with some random offset
+            mockProp.location_latitude = 35.6892 + (Math.random() * 2 - 1);
+            mockProp.location_longitude = 51.389 + (Math.random() * 2 - 1);
+            mockProp.title = `Debug Property ${i + 1}`;
+            mockProp.building_size = 100 + i * 20;
+            mockProp.rooms_count = 2 + i;
+            mockProp.price_value = 500000000 + i * 100000000;
+            mockProperties.push(mockProp);
+          }
+          // Replace with mock properties
+          properties = mockProperties;
+          console.log("Using mock properties:", properties);
+        }
+
+        // Keep track of properties for retry functionality
+        window.lastAddedProperties = properties;
+
+        // Initialize map if not already done
+        const mapInitialized = initMap();
+
+        // Check if map was successfully initialized
+        if (!propertiesMap || !mapInitialized) {
+          console.error("Map not initialized, cannot add properties");
+          return;
+        }
+
+        // Clear existing markers
+        if (markersLayer) {
+          try {
+            markersLayer.clearLayers();
+          } catch (error) {
+            console.error("Error clearing markers:", error);
+            markersLayer = L.layerGroup().addTo(propertiesMap);
+          }
+        }
+
+        // Array to store valid coordinates
+        const validLocations = [];
+        let validPropertiesCount = 0;
+
+        // Add markers for each property with coordinates
+        properties.forEach((property) => {
+          // Check if property has valid coordinates
+          const lat = parseFloat(property.location_latitude);
+          const lng = parseFloat(property.location_longitude);
+
+          if (
+            lat &&
+            lng &&
+            !isNaN(lat) &&
+            !isNaN(lng) &&
+            lat >= -90 &&
+            lat <= 90 &&
+            lng >= -180 &&
+            lng <= 180
+          ) {
+            validPropertiesCount++;
+
+            try {
+              // Create marker with custom popup
+              const marker = L.marker([lat, lng]);
+
+              // Create popup content
+              const popupContent = `
+                <div class="property-popup">
+                  <div class="property-popup-title">${
+                    property.title || "ملک مشابه"
+                  }</div>
+                  <div class="property-popup-detail">
+                    <i class="bi bi-rulers popup-icon"></i>
+                    <span>${property.building_size || "---"} متر مربع</span>
+                  </div>
+                  <div class="property-popup-detail">
+                    <i class="bi bi-door-open popup-icon"></i>
+                    <span>${property.rooms_count || "---"} اتاق</span>
+                  </div>
+                  <div class="property-popup-detail">
+                    <i class="bi bi-currency-dollar popup-icon"></i>
+                    <span>${formatNumber(
+                      property.rent_value || property.price_value
+                    )} تومان</span>
+                  </div>
+                </div>
+              `;
+
+              marker.bindPopup(popupContent);
+              markersLayer.addLayer(marker);
+
+              // Store valid coordinates
+              validLocations.push([lat, lng]);
+            } catch (error) {
+              console.error("Error adding marker:", error);
+            }
+          }
+        });
+
+        console.log(
+          `Found ${validPropertiesCount} properties with valid coordinates`
+        );
+
+        // If we have any valid locations, adjust the map view
+        if (validLocations.length > 0) {
+          // If only one location, zoom to it
+          if (validLocations.length === 1) {
+            try {
+              propertiesMap.setView(validLocations[0], 15);
+            } catch (error) {
+              console.error("Error setting map view:", error);
+            }
+          } else {
+            // Create bounds to fit all markers
+            try {
+              const bounds = L.latLngBounds(validLocations);
+              propertiesMap.fitBounds(bounds, { padding: [50, 50] });
+            } catch (error) {
+              console.error("Error setting map bounds:", error);
+              // Fallback to default view
+              propertiesMap.setView([32.4279, 53.688], 5);
+            }
+          }
+        } else {
+          // No valid coordinates, show message on map
+          const mapElement = document.getElementById("map-container");
+          if (mapElement) {
+            mapElement.innerHTML =
+              '<div class="alert alert-info text-center m-3">اطلاعات موقعیت مکانی برای املاک یافت شده موجود نیست</div>';
+          }
+        }
+      }
+
+      // Authentication
+      function initAuth() {
+        // DOM elements
+        const authButton = document.getElementById('auth-button');
+        
+        // Make sure modals exist before initializing them
+        const phoneModalElement = document.getElementById('phoneModal');
+        const verificationModalElement = document.getElementById('verificationModal');
+        const accountModalElement = document.getElementById('accountModal');
+        
+        // Check if elements exist
+        if (!phoneModalElement || !verificationModalElement || !accountModalElement) {
+          console.error('One or more modal elements are missing');
+          return;
+        }
+        
+        // Initialize modals
+        const phoneModal = new bootstrap.Modal(phoneModalElement);
+        const verificationModal = new bootstrap.Modal(verificationModalElement);
+        const accountModal = new bootstrap.Modal(accountModalElement);
+        
+        console.log('Authentication modals initialized');
+        
+        const phoneForm = document.getElementById('phoneForm');
+        const verificationForm = document.getElementById('verificationForm');
+        const userDetailsSection = document.getElementById('user-details-section');
+        const logoutLink = document.getElementById('logout-link');
+        
+        // Check if forms exist
+        if (!phoneForm || !verificationForm) {
+          console.error('One or more form elements are missing');
+          return;
+        }
+        
+        // Check if user is logged in
+        checkAuthStatus();
+
+        // Event listeners
+        authButton.addEventListener("click", () => {
+          const user = getCurrentUser();
+          if (user) {
+            // Show account modal if logged in
+            updateAccountModal(user);
+            accountModal.show();
+          } else {
+            // Show login modal if not logged in
+            phoneModal.show();
+          }
+        });
+
+        // Phone form submission
+        phoneForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const phoneNumber = document.getElementById("phoneNumber").value;
+          const submitButton = phoneForm.querySelector('button[type="submit"]');
+          const submitText = document.getElementById("phone-submit-text");
+          const spinner = document.getElementById("phone-spinner");
+
+          // Validate phone number
+          if (!phoneNumber.match(/^(0|98|\+98)9\d{9}$/)) {
+            alert("لطفا شماره موبایل معتبر وارد کنید.");
+            return;
+          }
+
+          // Show loading
+          submitButton.disabled = true;
+          submitText.textContent = "در حال ارسال کد...";
+          spinner.classList.remove("d-none");
+
+          try {
+            console.log('Attempting to request login code for:', phoneNumber);
+            console.log('API endpoint:', window.location.origin + '/api/auth/login/request-code');
+            
+            // Try login first
+            let loginResponse;
+            try {
+              loginResponse = await fetch('/api/auth/login/request-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phoneNumber })
+              });
+              console.log('Login request sent successfully');
+            } catch (networkError) {
+              console.error('Network error during login request:', networkError);
+              throw new Error('خطا در اتصال به سرور. لطفا اتصال اینترنت خود را بررسی کنید.');
+            }
+            
+            console.log('Login response status:', loginResponse.status);
+            let loginResult;
+            try {
+              loginResult = await loginResponse.json();
+              console.log('Login response data:', loginResult);
+            } catch (jsonError) {
+              console.error('Error parsing login response:', jsonError);
+              throw new Error('خطا در دریافت پاسخ از سرور');
+            }
+            
+            // If login fails with shouldRegister flag, try registration
+            if (!loginResponse.ok && loginResult.shouldRegister) {
+              console.log('User not found, attempting registration');
+              console.log('Registration endpoint:', window.location.origin + '/api/auth/register/request-code');
+              
+              let registerResponse;
+              try {
+                registerResponse = await fetch('/api/auth/register/request-code', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ phoneNumber })
+                });
+                console.log('Registration request sent successfully');
+              } catch (networkError) {
+                console.error('Network error during registration request:', networkError);
+                throw new Error('خطا در اتصال به سرور. لطفا اتصال اینترنت خود را بررسی کنید.');
+              }
+              
+              console.log('Registration response status:', registerResponse.status);
+              let registerResult;
+              try {
+                registerResult = await registerResponse.json();
+                console.log('Registration response data:', registerResult);
+              } catch (jsonError) {
+                console.error('Error parsing registration response:', jsonError);
+                throw new Error('خطا در دریافت پاسخ از سرور');
+              }
+              
+              if (!registerResponse.ok) {
+                throw new Error(
+                  registerResult.error || "خطا در ارسال کد تایید"
+                );
+              }
+
+              // Show verification modal for registration
+              document.getElementById("verification-phone").value = phoneNumber;
+              document.getElementById("display-phone").textContent = phoneNumber;
+              document.getElementById("verification-is-new-user").value = "true";
+              userDetailsSection.classList.remove("d-none");
+
+              phoneModal.hide();
+              verificationModal.show();
+              startResendTimer();
+            } else if (loginResponse.ok) {
+              // Show verification modal for login
+              document.getElementById("verification-phone").value = phoneNumber;
+              document.getElementById("display-phone").textContent = phoneNumber;
+              document.getElementById("verification-is-new-user").value = "false";
+              userDetailsSection.classList.add("d-none");
+
+              phoneModal.hide();
+              verificationModal.show();
+              startResendTimer();
+            } else {
+              throw new Error(loginResult.error || "خطا در ارسال کد تایید");
+            }
+          } catch (error) {
+            console.error('Authentication error:', error);
+            alert(error.message || "خطا در ارسال کد تایید");
+          } finally {
+            // Reset button
+            submitButton.disabled = false;
+            submitText.textContent = "دریافت کد تایید";
+            spinner.classList.add("d-none");
+          }
+        });
+
+        // Verification form submission
+        verificationForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const phoneNumber = document.getElementById("verification-phone").value;
+          const verificationCode = document.getElementById("verificationCode").value;
+          const isNewUser = document.getElementById("verification-is-new-user").value === "true";
+
+          const submitButton = verificationForm.querySelector('button[type="submit"]');
+          const submitText = document.getElementById("verification-submit-text");
+          const spinner = document.getElementById("verification-spinner");
+
+          // Show loading
+          submitButton.disabled = true;
+          submitText.textContent = "در حال بررسی...";
+          spinner.classList.remove("d-none");
+
+          try {
+            console.log(`Attempting to verify ${isNewUser ? 'registration' : 'login'} for:`, phoneNumber);
+            console.log('Verification code:', verificationCode);
+            
+            if (isNewUser) {
+              // Complete registration
+              const name = document.getElementById("name").value;
+              const email = document.getElementById("email").value;
+              const password = document.getElementById("password").value;
+              
+              console.log('Registration verify endpoint:', window.location.origin + '/api/auth/register/verify');
+              console.log('Registration data:', { phoneNumber, name, email, password: '********' });
+              
+              let response;
+              try {
+                response = await fetch("/api/auth/register/verify", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    phoneNumber,
+                    verificationCode,
+                    name,
+                    email,
+                    password,
+                  }),
+                });
+                console.log('Registration verify request sent successfully');
+              } catch (networkError) {
+                console.error('Network error during registration verification:', networkError);
+                throw new Error('خطا در اتصال به سرور. لطفا اتصال اینترنت خود را بررسی کنید.');
+              }
+              
+              console.log('Registration verify response status:', response.status);
+              let result;
+              try {
+                result = await response.json();
+                console.log('Registration verify response data:', result);
+              } catch (jsonError) {
+                console.error('Error parsing registration verify response:', jsonError);
+                throw new Error('خطا در دریافت پاسخ از سرور');
+              }
+
+              if (!response.ok) {
+                throw new Error(result.error || "خطا در تکمیل ثبت نام");
+              }
+
+              // Save user data and token
+              saveUserData(result.token, result.user);
+
+              // Success feedback
+              alert("ثبت نام با موفقیت انجام شد");
+
+              // Update UI for logged in user
+              updateAuthButtonUI(result.user);
+
+              // Close modal
+              verificationModal.hide();
+            } else {
+              // Login verification
+              console.log('Login verify endpoint:', window.location.origin + '/api/auth/login/verify');
+              
+              let response;
+              try {
+                response = await fetch("/api/auth/login/verify", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    phoneNumber,
+                    verificationCode,
+                  }),
+                });
+                console.log('Login verify request sent successfully');
+              } catch (networkError) {
+                console.error('Network error during login verification:', networkError);
+                throw new Error('خطا در اتصال به سرور. لطفا اتصال اینترنت خود را بررسی کنید.');
+              }
+              
+              console.log('Login verify response status:', response.status);
+              let result;
+              try {
+                result = await response.json();
+                console.log('Login verify response data:', result);
+              } catch (jsonError) {
+                console.error('Error parsing login verify response:', jsonError);
+                throw new Error('خطا در دریافت پاسخ از سرور');
+              }
+
+              if (!response.ok) {
+                throw new Error(result.error || "خطا در ورود به حساب کاربری");
+              }
+
+              // Save user data and token
+              saveUserData(result.token, result.user);
+
+              // Success feedback
+              alert("ورود موفقیت آمیز");
+
+              // Update UI for logged in user
+              updateAuthButtonUI(result.user);
+
+              // Close modal
+              verificationModal.hide();
+            }
+          } catch (error) {
+            console.error('Verification error:', error);
+            alert(error.message || "خطا در فرایند احراز هویت");
+          } finally {
+            // Reset button
+            submitButton.disabled = false;
+            submitText.textContent = isNewUser ? "تکمیل ثبت نام" : "تایید و ورود";
+            spinner.classList.add("d-none");
+          }
+        });
+
+        // Resend code
+        document
+          .getElementById("resend-code")
+          .addEventListener("click", async (e) => {
+            e.preventDefault();
+
+            if (e.target.classList.contains("disabled")) {
+              return;
+            }
+
+            const phoneNumber =
+              document.getElementById("verification-phone").value;
+            const isNewUser =
+              document.getElementById("verification-is-new-user").value ===
+              "true";
+
+            try {
+              const endpoint = isNewUser
+                ? "/api/auth/register/request-code"
+                : "/api/auth/login/request-code";
+
+              const response = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ phoneNumber }),
+              });
+
+              const result = await response.json();
+
+              if (!response.ok) {
+                throw new Error(result.error || "خطا در ارسال مجدد کد");
+              }
+
+              alert("کد تایید جدید ارسال شد");
+              startResendTimer();
+            } catch (error) {
+              alert(error.message || "خطا در ارسال مجدد کد");
+            }
+          });
+
+        // Logout
+        logoutLink.addEventListener("click", (e) => {
+          e.preventDefault();
+
+          // Clear user data
+          localStorage.removeItem("user");
+          localStorage.removeItem("token");
+
+          // Update UI
+          updateAuthButtonUI(null);
+
+          // Close modal
+          accountModal.hide();
+
+          alert("با موفقیت از حساب کاربری خارج شدید");
+        });
+      }
+
+      // Initialize Bootstrap components
+      function initBootstrapComponents() {
+        // Add Bootstrap's modal JS if not added in the head
+        if (typeof bootstrap === "undefined") {
+          console.warn(
+            "Bootstrap JavaScript not found. Adding it dynamically."
+          );
+          const script = document.createElement("script");
+          script.src =
+            "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js";
+          document.body.appendChild(script);
+        }
+      }
+
+      // Check if user is logged in
+      function checkAuthStatus() {
+        const user = getCurrentUser();
+        if (user) {
+          updateAuthButtonUI(user);
+        }
+      }
+
+      // Update auth button UI based on login status
+      function updateAuthButtonUI(user) {
+        const authButton = document.getElementById("auth-button");
+
+        if (user) {
+          authButton.innerHTML = `
+            <i class="bi bi-person-fill"></i>
+            ${user.name || "حساب کاربری"}
+          `;
+        } else {
+          authButton.innerHTML = `
+            <i class="bi bi-person"></i>
+            ورود / ثبت نام
+          `;
+        }
+      }
+
+      // Update account modal with user info
+      function updateAccountModal(user) {
+        document.getElementById("user-name").textContent =
+          user.name || "کاربر چند تومان";
+        document.getElementById("user-phone").textContent = user.phoneNumber;
+      }
+
+      // Get current user from localStorage
+      function getCurrentUser() {
+        const userData = localStorage.getItem("user");
+        return userData ? JSON.parse(userData) : null;
+      }
+
+      // Save user data to localStorage
+      function saveUserData(token, user) {
+        localStorage.setItem("token", token);
+        localStorage.setItem("user", JSON.stringify(user));
+      }
+
+      // Start resend code timer
+      function startResendTimer() {
+        const resendLink = document.getElementById("resend-code");
+        const resendTimer = document.getElementById("resend-timer");
+        let seconds = 120; // 2 minutes
+
+        resendLink.classList.add("disabled");
+
+        const interval = setInterval(() => {
+          seconds--;
+
+          const minutes = Math.floor(seconds / 60);
+          const remainingSeconds = seconds % 60;
+
+          resendTimer.textContent = `ارسال مجدد کد (${minutes}:${
+            remainingSeconds < 10 ? "0" : ""
+          }${remainingSeconds})`;
+
+          if (seconds <= 0) {
+            clearInterval(interval);
+            resendLink.classList.remove("disabled");
+            resendTimer.textContent = "ارسال مجدد کد";
+          }
+        }, 1000);
+      }
+
+      // Add auth header to API requests
+      function getAuthHeaders() {
+        const token = localStorage.getItem("token");
+        return token ? { Authorization: `Bearer ${token}` } : {};
+      }
+
+      // Handle verification form submission
+      verificationForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        
+        // Get the verification code
+        const verificationCode = document.getElementById("verification-code").value;
+        
+        // Validate verification code
+        if (!verificationCode || verificationCode.length !== 6 || !/^\d+$/.test(verificationCode)) {
+          showToast("error", "لطفا کد 6 رقمی معتبر را وارد کنید");
+          return;
+        }
+        
+        // Show loading button
+        const submitBtn = document.querySelector("#verification-form button[type='submit']");
+        const originalBtnText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> در حال بررسی...';
+        
+        try {
+          // Determine if this is registration or login
+          const isRegistration = sessionStorage.getItem("isRegistration") === "true";
+          const endpoint = isRegistration ? "/api/auth/register/verify" : "/api/auth/login/verify";
+          
+          // Get the phone number from session storage
+          const phoneNumber = sessionStorage.getItem("phoneNumber");
+          
+          if (!phoneNumber) {
+            console.error("Phone number not found in session storage");
+            showToast("error", "خطا در دریافت شماره تلفن، لطفا دوباره تلاش کنید");
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+            return;
+          }
+          
+          console.log(`Submitting verification for ${isRegistration ? 'registration' : 'login'} with phone: ${phoneNumber}, code: ${verificationCode}`);
+          
+          // Create the request payload
+          const payload = {
+            phoneNumber: phoneNumber,
+            code: verificationCode,
+          };
+          
+          // Send the verification request
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+          
+          console.log(`Verification response status: ${response.status}`);
+          
+          // Parse the response
+          const data = await response.json();
+          console.log("Verification response data:", data);
+          
+          if (response.ok) {
+            // Handle successful verification
+            if (data.token) {
+              // Store the token in local storage
+              localStorage.setItem("authToken", data.token);
+              
+              // Store user information if available
+              if (data.user) {
+                localStorage.setItem("user", JSON.stringify(data.user));
+              }
+              
+              // Update UI to reflect logged in state
+              updateAuthUI(true);
+              
+              // Close the modal
+              const verificationModal = bootstrap.Modal.getInstance(document.getElementById("verification-modal"));
+              if (verificationModal) {
+                verificationModal.hide();
+              }
+              
+              // Show success toast
+              showToast("success", isRegistration ? "ثبت نام با موفقیت انجام شد" : "ورود با موفقیت انجام شد");
+              
+              // Clear session storage
+              sessionStorage.removeItem("phoneNumber");
+              sessionStorage.removeItem("isRegistration");
+              
+              // Reset verification form
+              verificationForm.reset();
+            } else {
+              console.error("Authentication token not received");
+              showToast("error", "خطا در دریافت اطلاعات کاربری، لطفا دوباره تلاش کنید");
+            }
+          } else {
+            // Handle verification error
+            const errorMessage = data.message || "خطا در تأیید کد، لطفا دوباره تلاش کنید";
+            console.error("Verification error:", errorMessage);
+            showToast("error", errorMessage);
+          }
+        } catch (error) {
+          console.error("Verification error:", error);
+          showToast("error", "خطا در ارتباط با سرور، لطفا دوباره تلاش کنید");
+        } finally {
+          // Reset button state
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnText;
+        }
+      });
+      
+      // Show toast notification
+      function showToast(type, message) {
+        const toastContainer = document.getElementById("toast-container");
+        if (!toastContainer) {
+          // Create toast container if it doesn't exist
+          const container = document.createElement("div");
+          container.id = "toast-container";
+          container.className = "position-fixed top-0 end-0 p-3";
+          container.style.zIndex = "1100";
+          document.body.appendChild(container);
+        }
+        
+        // Create toast element
+        const toastElement = document.createElement("div");
+        toastElement.className = `toast align-items-center text-white bg-${type === "success" ? "success" : "danger"} border-0`;
+        toastElement.setAttribute("role", "alert");
+        toastElement.setAttribute("aria-live", "assertive");
+        toastElement.setAttribute("aria-atomic", "true");
+        
+        toastElement.innerHTML = `
+          <div class="d-flex">
+            <div class="toast-body">
+              ${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+          </div>
+        `;
+        
+        // Add toast to container
+        document.getElementById("toast-container").appendChild(toastElement);
+        
+        // Initialize and show toast
+        const toastInstance = new bootstrap.Toast(toastElement, { delay: 5000 });
+        toastInstance.show();
+        
+        // Remove toast after it's hidden
+        toastElement.addEventListener("hidden.bs.toast", function () {
+          toastElement.remove();
+        });
+      }
+
+      // Add login form submission handler
+      const loginForm = document.getElementById("login-form");
+      if (loginForm) {
+        loginForm.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          
+          // Get input values
+          const phoneNumberInput = document.getElementById("login-phone");
+          const phoneNumber = phoneNumberInput.value.trim();
+          
+          // Validate phone number
+          if (!phoneNumber || !phoneNumber.match(/^09\d{9}$/)) {
+            showToast("error", "لطفا شماره موبایل معتبر وارد کنید");
+            return;
+          }
+          
+          // Show loading state on button
+          const submitBtn = document.querySelector("#login-form button[type='submit']");
+          const originalBtnText = submitBtn.innerHTML;
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> در حال ارسال...';
+          
+          try {
+            console.log("Submitting login request:", { phoneNumber });
+            
+            const response = await fetch("/api/auth/login/request-code", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ phoneNumber }),
+            });
+            
+            console.log("Login request response status:", response.status);
+            
+            const data = await response.json();
+            console.log("Login request response data:", data);
+            
+            if (response.ok) {
+              // Store phone number for verification
+              sessionStorage.setItem("phoneNumber", phoneNumber);
+              sessionStorage.setItem("isRegistration", "false");
+              
+              // Reset login form
+              loginForm.reset();
+              
+              // Hide login modal and show verification modal
+              const loginModal = bootstrap.Modal.getInstance(document.getElementById("login-modal"));
+              if (loginModal) {
+                loginModal.hide();
+              }
+              
+              // Show verification modal
+              const verificationModal = document.getElementById("verification-modal");
+              if (verificationModal) {
+                const verificationModalInstance = new bootstrap.Modal(verificationModal);
+                verificationModalInstance.show();
+              }
+              
+              // Focus on verification code input
+              setTimeout(() => {
+                const verificationCodeInput = document.getElementById("verification-code");
+                if (verificationCodeInput) {
+                  verificationCodeInput.focus();
+                }
+              }, 500);
+              
+              // Show success toast
+              showToast("success", "کد تأیید به شماره موبایل شما ارسال شد");
+            } else {
+              const errorMessage = data.message || "خطا در ورود، لطفا دوباره تلاش کنید";
+              console.error("Login error:", errorMessage);
+              showToast("error", errorMessage);
+            }
+          } catch (error) {
+            console.error("Login error:", error);
+            showToast("error", "خطا در ارتباط با سرور، لطفا دوباره تلاش کنید");
+          } finally {
+            // Reset button state
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+          }
+        });
+      }
+      
+      // Add verification code submission handler
+      const verificationForm = document.getElementById("verification-form");
+      if (verificationForm) {
+        verificationForm.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          
+          // Get verification code 
+          const verificationCodeInput = document.getElementById("verification-code");
+          const verificationCode = verificationCodeInput.value.trim();
+          
+          // Validate verification code
+          if (!verificationCode || verificationCode.length !== 6 || !/^\d+$/.test(verificationCode)) {
+            showToast("error", "لطفا کد تأیید ۶ رقمی را به درستی وارد کنید");
+            return;
+          }
+          
+          // Get stored phone number
+          const phoneNumber = sessionStorage.getItem("phoneNumber");
+          if (!phoneNumber) {
+            showToast("error", "اطلاعات تأیید یافت نشد، لطفا دوباره تلاش کنید");
+            return;
+          }
+          
+          // Show loading state on button
+          const submitBtn = document.querySelector("#verification-form button[type='submit']");
+          const originalBtnText = submitBtn.innerHTML;
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> در حال تأیید...';
+          
+          try {
+            // Check if this is registration or login
+            const isRegistration = sessionStorage.getItem("isRegistration") === "true";
+            const endpoint = isRegistration 
+              ? "/api/auth/register/verify" 
+              : "/api/auth/login/verify";
+            
+            console.log(`Submitting verification code for ${isRegistration ? "registration" : "login"}:`, { 
+              phoneNumber, 
+              verificationCode
+            });
+            
+            // Create payload
+            const payload = { 
+              phoneNumber, 
+              verificationCode
+            };
+            
+            // Add additional fields for registration
+            if (isRegistration) {
+              payload.fullName = sessionStorage.getItem("fullName");
+              const email = sessionStorage.getItem("email");
+              if (email) {
+                payload.email = email;
+              }
+            }
+            
+            // Send verification request
+            const response = await fetch(endpoint, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(payload),
+            });
+            
+            console.log("Verification response status:", response.status);
+            
+            // Parse the response
+            const data = await response.json();
+            console.log("Verification response data:", data);
+            
+            if (response.ok) {
+              // Store auth token
+              if (data.token) {
+                localStorage.setItem("authToken", data.token);
+              }
+              
+              // Clear session storage
+              sessionStorage.removeItem("phoneNumber");
+              sessionStorage.removeItem("fullName");
+              sessionStorage.removeItem("email");
+              sessionStorage.removeItem("isRegistration");
+              
+              // Reset verification form
+              verificationForm.reset();
+              
+              // Hide verification modal
+              const verificationModal = bootstrap.Modal.getInstance(document.getElementById("verification-modal"));
+              if (verificationModal) {
+                verificationModal.hide();
+              }
+              
+              // Update UI based on authentication status
+              updateAuthStatus();
+              
+              // Show success toast
+              showToast("success", isRegistration 
+                ? "ثبت نام با موفقیت انجام شد" 
+                : "ورود با موفقیت انجام شد");
+                
+              // Refresh page to update UI
+              setTimeout(() => {
+                window.location.reload();
+              }, 1500);
+            } else {
+              // Handle verification error
+              const errorMessage = data.message || "کد تأیید نامعتبر است، لطفا دوباره تلاش کنید";
+              console.error("Verification error:", errorMessage);
+              showToast("error", errorMessage);
+            }
+          } catch (error) {
+            console.error("Verification error:", error);
+            showToast("error", "خطا در ارتباط با سرور، لطفا دوباره تلاش کنید");
+          } finally {
+            // Reset button state
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
